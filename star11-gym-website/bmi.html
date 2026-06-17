@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BMI Dashboard | Star11 Health & Fitness Gym — Maninagar</title>
+    <meta name="description" content="Calculate your Body Mass Index with Star11's interactive BMI dashboard. Drag the sliders and get real-time results." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        /* ── BMI Page Specific ── */
+        .bmi-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: stretch;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .bmi-controls-panel {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--outline-faint);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+        }
+        .bmi-panel-title {
+            font-family: var(--font-headline);
+            font-size: 1.4rem;
+            margin-bottom: 2.5rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .bmi-panel-title .material-symbols-outlined {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .bmi-slider-group { margin-bottom: 2.5rem; }
+        .bmi-slider-group:last-child { margin-bottom: 0; }
+        .bmi-slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.75rem;
+        }
+        .bmi-slider-label span:first-child {
+            font-family: var(--font-headline);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+        .bmi-slider-value {
+            font-family: var(--font-headline);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        .bmi-slider-unit {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-left: 0.25rem;
+        }
+
+        /* Custom range slider */
+        .bmi-range {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, var(--primary) 0%, var(--bg-surface) 0%);
+            outline: none;
+            transition: background 0.1s;
+        }
+        .bmi-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 12px rgba(255,107,74,0.5);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .bmi-range::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 20px rgba(255,107,74,0.7);
+        }
+        .bmi-range::-moz-range-thumb {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 12px rgba(255,107,74,0.5);
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Result Panel */
+        .bmi-result-panel {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--outline-faint);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .bmi-result-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 40%, rgba(255,107,74,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Gauge ring */
+        .bmi-gauge-container {
+            position: relative;
+            width: 220px; height: 220px;
+            margin-bottom: 1.5rem;
+        }
+        .bmi-gauge-svg {
+            width: 100%; height: 100%;
+            transform: rotate(-90deg);
+        }
+        .bmi-gauge-bg {
+            fill: none;
+            stroke: var(--bg-surface);
+            stroke-width: 8;
+        }
+        .bmi-gauge-fill {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.6s var(--ease-premium), stroke 0.4s;
+            filter: drop-shadow(0 0 8px rgba(255,107,74,0.5));
+        }
+        .bmi-score-inside {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .bmi-score-num {
+            font-family: var(--font-headline);
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--text);
+        }
+        .bmi-score-cat {
+            font-family: var(--font-headline);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+        .bmi-advice {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 280px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* BMI Scale */
+        .bmi-scale-bar {
+            display: flex;
+            width: 100%;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            height: 8px;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .bmi-scale-seg { flex: 1; }
+        .bmi-scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Info Cards */
+        .bmi-info-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            max-width: 1000px;
+            margin: 3rem auto 0;
+        }
+        .bmi-info-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--outline-faint);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all var(--dur) var(--ease-premium);
+        }
+        .bmi-info-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+        .bmi-info-card h4 {
+            font-family: var(--font-headline);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .bmi-info-card p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .bmi-info-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .bmi-dashboard { grid-template-columns: 1fr; gap: 2rem; }
+            .bmi-info-cards { grid-template-columns: 1fr 1fr; }
+            .bmi-gauge-container { width: 180px; height: 180px; }
+            .bmi-score-num { font-size: 2.8rem; }
+        }
+        @media (max-width: 480px) {
+            .bmi-info-cards { grid-template-columns: 1fr; }
+            .bmi-controls-panel, .bmi-result-panel { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="preloader" class="preloader">
+        <div class="preloader-ring"></div>
+        <span class="preloader-text">STAR11 FITNESS</span>
+    </div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <nav id="navbar" class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="nav-brand">STAR11 FITNESS</a>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#features" class="nav-link">Features</a>
+                <a href="index.html#memberships" class="nav-link">Memberships</a>
+                <a href="gallery.html" class="nav-link">Gallery</a>
+                <a href="bmi.html" class="nav-link active">BMI Calculator</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </div>
+            <a href="contact.html" class="nav-cta btn-primary btn-shimmer">Join Now</a>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="navbar-gradient-line"></div>
+    </nav>
+
+    <!-- PAGE HERO -->
+    <section class="page-hero">
+        <h1 class="page-hero-title reveal">BMI <span style="color:var(--primary);">DASHBOARD</span></h1>
+        <p class="page-hero-sub reveal" data-delay="100">Drag the sliders and see your health metrics update in real-time.</p>
+    </section>
+
+    <!-- BMI DASHBOARD -->
+    <section class="section" style="padding-top: 1rem;">
+        <div class="container">
+            <div class="bmi-dashboard">
+                <!-- Controls -->
+                <div class="bmi-controls-panel reveal" data-delay="0">
+                    <div class="bmi-panel-title">
+                        <span class="material-symbols-outlined">tune</span>
+                        Your Measurements
+                    </div>
+
+                    <div class="bmi-slider-group">
+                        <div class="bmi-slider-label">
+                            <span>Weight</span>
+                            <div><span class="bmi-slider-value" id="w-val">75</span><span class="bmi-slider-unit">kg</span></div>
+                        </div>
+                        <input type="range" class="bmi-range" id="w-slider" min="30" max="200" value="75">
+                    </div>
+
+                    <div class="bmi-slider-group">
+                        <div class="bmi-slider-label">
+                            <span>Height</span>
+                            <div><span class="bmi-slider-value" id="h-val">175</span><span class="bmi-slider-unit">cm</span></div>
+                        </div>
+                        <input type="range" class="bmi-range" id="h-slider" min="100" max="230" value="175">
+                    </div>
+
+                    <div class="bmi-slider-group">
+                        <div class="bmi-slider-label">
+                            <span>Age</span>
+                            <div><span class="bmi-slider-value" id="a-val">28</span><span class="bmi-slider-unit">yrs</span></div>
+                        </div>
+                        <input type="range" class="bmi-range" id="a-slider" min="15" max="80" value="28">
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div class="bmi-result-panel reveal" data-delay="200">
+                    <div class="bmi-gauge-container">
+                        <svg class="bmi-gauge-svg" viewBox="0 0 100 100">
+                            <circle class="bmi-gauge-bg" cx="50" cy="50" r="42"></circle>
+                            <circle class="bmi-gauge-fill" id="gauge-fill" cx="50" cy="50" r="42" 
+                                stroke-dasharray="263.9" stroke-dashoffset="132"></circle>
+                        </svg>
+                        <div class="bmi-score-inside">
+                            <div class="bmi-score-num" id="bmi-num">24.5</div>
+                            <div class="bmi-score-cat" id="bmi-cat" style="color:var(--primary);">Normal</div>
+                        </div>
+                    </div>
+                    <p class="bmi-advice" id="bmi-advice">You're in the healthy range. Keep it up with regular exercise and balanced nutrition.</p>
+
+                    <div class="bmi-scale-bar">
+                        <div class="bmi-scale-seg" style="background: #3b82f6;"></div>
+                        <div class="bmi-scale-seg" style="background: #22c55e;"></div>
+                        <div class="bmi-scale-seg" style="background: #f59e0b;"></div>
+                        <div class="bmi-scale-seg" style="background: #ef4444;"></div>
+                    </div>
+                    <div class="bmi-scale-labels">
+                        <span>Underweight</span>
+                        <span>Normal</span>
+                        <span>Overweight</span>
+                        <span>Obese</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="bmi-info-cards stagger-reveal">
+                <div class="bmi-info-card reveal" data-delay="0">
+                    <div class="bmi-info-dot" style="background:#3b82f6;"></div>
+                    <h4>Underweight</h4>
+                    <p>BMI &lt; 18.5</p>
+                </div>
+                <div class="bmi-info-card reveal" data-delay="100">
+                    <div class="bmi-info-dot" style="background:#22c55e;"></div>
+                    <h4>Normal</h4>
+                    <p>BMI 18.5 – 24.9</p>
+                </div>
+                <div class="bmi-info-card reveal" data-delay="200">
+                    <div class="bmi-info-dot" style="background:#f59e0b;"></div>
+                    <h4>Overweight</h4>
+                    <p>BMI 25.0 – 29.9</p>
+                </div>
+                <div class="bmi-info-card reveal" data-delay="300">
+                    <div class="bmi-info-dot" style="background:#ef4444;"></div>
+                    <h4>Obese</h4>
+                    <p>BMI ≥ 30.0</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-banner">
+        <div class="container" style="text-align:center; position:relative; z-index:2;">
+            <h2 class="reveal">NEED A <span class="text-accent">PERSONALIZED PLAN</span>?</h2>
+            <p class="reveal" data-delay="100">Our certified trainers will customize a program based on your body metrics and goals.</p>
+            <a href="contact.html" class="btn-primary btn-lg btn-shimmer btn-magnetic reveal" data-delay="200">Book Free Assessment</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-col">
+                    <a href="index.html" class="footer-brand">STAR11 FITNESS</a>
+                    <p class="footer-desc">Maninagar's premier health & fitness destination.</p>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="gallery.html">Gallery</a></li>
+                        <li><a href="bmi.html">BMI Calculator</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">LOCATION</h4>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">3-4-5 Floor, Audichya Tolak Bhavan,<br>Giraffe Circle, Kankaria Rd,<br>Maninagar, Ahmedabad 380008</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-bottom-inner">
+                    <span>&copy; 2024 Star11 Health & Fitness Gym. All rights reserved.</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/917990945917?text=Hi%20Star11!%20I'm%20interested%20in%20joining." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path fill="#fff" d="M16.004 0C7.166 0 .004 7.16.004 15.998c0 2.82.737 5.573 2.14 7.998L.01 32l8.218-2.11a15.94 15.94 0 007.776 1.996c8.838 0 15.996-7.16 15.996-15.998C32 7.16 24.842 0 16.004 0zm0 29.39a13.44 13.44 0 01-7.168-2.064l-.514-.306-5.324 1.37 1.422-5.146-.336-.534A13.388 13.388 0 012.51 15.998c0-7.434 6.06-13.49 13.494-13.49 7.434 0 13.49 6.056 13.49 13.49 0 7.434-6.056 13.49-13.49 13.49zm7.396-10.106c-.406-.204-2.402-1.186-2.774-1.32-.374-.136-.646-.204-.916.204-.272.406-1.052 1.32-1.29 1.592-.238.272-.476.306-.882.102-.406-.204-1.714-.632-3.266-2.014-1.206-1.076-2.022-2.404-2.26-2.81-.236-.406-.024-.626.178-.828.182-.182.406-.476.61-.714.202-.238.27-.408.406-.68.136-.272.068-.51-.034-.714-.102-.204-.916-2.21-1.256-3.028-.33-.794-.666-.688-.916-.7l-.78-.014a1.498 1.498 0 00-1.086.51c-.374.408-1.426 1.394-1.426 3.4s1.46 3.944 1.664 4.216c.204.272 2.874 4.39 6.964 6.16.974.42 1.734.67 2.326.858.978.31 1.868.266 2.572.162.784-.116 2.402-.982 2.742-1.93.34-.95.34-1.762.238-1.932-.102-.17-.374-.272-.78-.476z"/></svg>
+    </a>
+
+    <script src="script.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const wSlider = document.getElementById('w-slider');
+        const hSlider = document.getElementById('h-slider');
+        const aSlider = document.getElementById('a-slider');
+        const wVal = document.getElementById('w-val');
+        const hVal = document.getElementById('h-val');
+        const aVal = document.getElementById('a-val');
+        const bmiNum = document.getElementById('bmi-num');
+        const bmiCat = document.getElementById('bmi-cat');
+        const bmiAdvice = document.getElementById('bmi-advice');
+        const gaugeFill = document.getElementById('gauge-fill');
+
+        const circumference = 2 * Math.PI * 42; // ~263.9
+
+        function updateSliderBg(slider) {
+            const pct = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+            slider.style.background = `linear-gradient(to right, var(--primary) ${pct}%, var(--bg-surface) ${pct}%)`;
+        }
+
+        function calculate() {
+            const w = parseFloat(wSlider.value);
+            const h = parseFloat(hSlider.value) / 100;
+            wVal.textContent = wSlider.value;
+            hVal.textContent = hSlider.value;
+            aVal.textContent = aSlider.value;
+
+            updateSliderBg(wSlider);
+            updateSliderBg(hSlider);
+            updateSliderBg(aSlider);
+
+            const bmi = Math.round(w / (h * h) * 10) / 10;
+            bmiNum.textContent = bmi.toFixed(1);
+
+            let cat, color, advice;
+            if (bmi < 18.5) {
+                cat = 'Underweight'; color = '#3b82f6';
+                advice = "You're below the healthy range. Our trainers can design a muscle-building and nutrition plan tailored for you.";
+            } else if (bmi < 25) {
+                cat = 'Normal'; color = '#22c55e';
+                advice = "You're in the healthy range. Keep it up with regular exercise and balanced nutrition.";
+            } else if (bmi < 30) {
+                cat = 'Overweight'; color = '#f59e0b';
+                advice = "You're above the healthy range. Our HIIT classes and guided cardio plans can help you get back on track.";
+            } else {
+                cat = 'Obese'; color = '#ef4444';
+                advice = "Your BMI indicates elevated health risk. Our certified trainers will build a safe, effective program for you.";
+            }
+
+            bmiCat.textContent = cat;
+            bmiCat.style.color = color;
+            bmiAdvice.textContent = advice;
+
+            // Gauge — map BMI 15-40 to 0%-100%
+            const pct = Math.max(0, Math.min(1, (bmi - 15) / 25));
+            const offset = circumference * (1 - pct * 0.75); // max 75% of circle
+            gaugeFill.style.strokeDashoffset = offset;
+            gaugeFill.style.stroke = color;
+        }
+
+        [wSlider, hSlider, aSlider].forEach(s => s.addEventListener('input', calculate));
+        calculate();
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Us | Star11 Health & Fitness Gym — Maninagar</title>
+    <meta name="description" content="Get in touch with Star11 Health & Fitness Gym. Located at Giraffe Circle, Kankaria Rd, Maninagar, Ahmedabad 380008. Call +91 79909 45917." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        /* ── Contact Page Specific ── */
+        .contact-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* Info Side */
+        .contact-info-side { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .c-info-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--outline-faint);
+            transition: all var(--dur) var(--ease-premium);
+        }
+        .c-info-card:hover {
+            border-color: var(--primary);
+            background: rgba(255,107,74,0.04);
+            transform: translateY(-3px);
+        }
+        .c-info-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            background: rgba(255,107,74,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .c-info-icon .material-symbols-outlined {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+        .c-info-content h3 {
+            font-family: var(--font-headline);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+        .c-info-content p, .c-info-content a {
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            text-decoration: none;
+        }
+        .c-info-content a:hover { color: var(--primary); }
+
+        /* Phone highlight */
+        .c-phone-number {
+            font-family: var(--font-headline);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary) !important;
+            display: block;
+        }
+
+        /* Map */
+        .c-map-wrap {
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            height: 250px;
+            border: 1px solid var(--outline-faint);
+        }
+        .c-map-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            filter: brightness(0.85) saturate(0.8);
+            transition: filter 0.4s;
+        }
+        .c-map-wrap:hover iframe { filter: brightness(1) saturate(1); }
+
+        /* Form Side */
+        .contact-form-side {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--outline-faint);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-form-side::before {
+            content: '';
+            position: absolute;
+            top: -100px; right: -100px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,107,74,0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .cf-title {
+            font-family: var(--font-headline);
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        .cf-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .cf-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .cf-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .cf-group label {
+            display: block;
+            font-family: var(--font-headline);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .cf-group input, .cf-group textarea, .cf-group select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+        }
+        .cf-group input:focus, .cf-group textarea:focus, .cf-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,107,74,0.1);
+        }
+        .cf-group input::placeholder, .cf-group textarea::placeholder {
+            color: var(--text-faint);
+        }
+        .cf-group select { cursor: pointer; }
+        .cf-group select option { background: var(--bg-card); color: var(--text); }
+        .cf-group textarea { resize: vertical; min-height: 100px; }
+
+        .cf-submit {
+            width: 100%;
+            padding: 1.15rem;
+            font-family: var(--font-headline);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--dur) var(--ease-premium);
+        }
+        .cf-submit:hover {
+            background: var(--primary-bright);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,107,74,0.3);
+        }
+        .cf-submit.sent {
+            background: #22c55e !important;
+            pointer-events: none;
+        }
+
+        @media (max-width: 900px) {
+            .contact-layout { grid-template-columns: 1fr; }
+            .cf-row { grid-template-columns: 1fr; gap: 0; }
+        }
+        @media (max-width: 480px) {
+            .contact-form-side { padding: 1.5rem; }
+            .c-info-card { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="preloader" class="preloader">
+        <div class="preloader-ring"></div>
+        <span class="preloader-text">STAR11 FITNESS</span>
+    </div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <nav id="navbar" class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="nav-brand">STAR11 FITNESS</a>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#features" class="nav-link">Features</a>
+                <a href="index.html#memberships" class="nav-link">Memberships</a>
+                <a href="gallery.html" class="nav-link">Gallery</a>
+                <a href="bmi.html" class="nav-link">BMI Calculator</a>
+                <a href="contact.html" class="nav-link active">Contact</a>
+            </div>
+            <a href="contact.html" class="nav-cta btn-primary btn-shimmer">Join Now</a>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="navbar-gradient-line"></div>
+    </nav>
+
+    <!-- PAGE HERO -->
+    <section class="page-hero" style="padding-bottom: 2rem;">
+        <h1 class="page-hero-title reveal">GET IN <span style="color:var(--primary);">TOUCH</span></h1>
+        <p class="page-hero-sub reveal" data-delay="100">Book a free trial session, or just say hello — we'd love to hear from you.</p>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="section" style="padding-top: 1rem;">
+        <div class="container">
+            <div class="contact-layout">
+
+                <!-- Left — Info Cards + Map -->
+                <div class="contact-info-side">
+                    <div class="c-info-card reveal" data-delay="0">
+                        <div class="c-info-icon"><span class="material-symbols-outlined">location_on</span></div>
+                        <div class="c-info-content">
+                            <h3>Our Location</h3>
+                            <p>3-4-5 Floor, Star11 Health & Fitness GYM,<br>Audichya Tolak Bhavan, Giraffe Circle,<br>Kankaria Rd, Maninagar,<br>Ahmedabad, Gujarat 380008</p>
+                        </div>
+                    </div>
+
+                    <div class="c-info-card reveal" data-delay="100">
+                        <div class="c-info-icon"><span class="material-symbols-outlined">call</span></div>
+                        <div class="c-info-content">
+                            <h3>Phone Number</h3>
+                            <a href="tel:+917990945917" class="c-phone-number">+91 79909 45917</a>
+                        </div>
+                    </div>
+
+                    <div class="c-info-card reveal" data-delay="200">
+                        <div class="c-info-icon"><span class="material-symbols-outlined">schedule</span></div>
+                        <div class="c-info-content">
+                            <h3>Working Hours</h3>
+                            <p>Mon – Fri: 5:00 AM – 11:00 PM<br>Saturday: 6:00 AM – 10:00 PM<br>Sunday: 7:00 AM – 9:00 PM</p>
+                        </div>
+                    </div>
+
+                    <div class="c-info-card reveal" data-delay="300">
+                        <div class="c-info-icon"><span class="material-symbols-outlined">chat</span></div>
+                        <div class="c-info-content">
+                            <h3>WhatsApp</h3>
+                            <a href="https://wa.me/917990945917?text=Hi%20Star11!%20I'd%20like%20to%20know%20about%20memberships." target="_blank" rel="noopener">Chat with us on WhatsApp →</a>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="c-map-wrap reveal" data-delay="400">
+                        <iframe id="gmap" src="" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+
+                <!-- Right — Form -->
+                <div class="contact-form-side reveal" data-delay="200">
+                    <h2 class="cf-title">Send Us a Message</h2>
+                    <p class="cf-subtitle">Fill in your details and we'll get back to you within 24 hours.</p>
+
+                    <form id="contact-form">
+                        <div class="cf-row">
+                            <div class="cf-group">
+                                <label for="cf-name">Full Name</label>
+                                <input type="text" id="cf-name" placeholder="Your name" required>
+                            </div>
+                            <div class="cf-group">
+                                <label for="cf-phone">Phone</label>
+                                <input type="tel" id="cf-phone" placeholder="+91 XXXXX XXXXX" required>
+                            </div>
+                        </div>
+
+                        <div class="cf-group">
+                            <label for="cf-email">Email Address</label>
+                            <input type="email" id="cf-email" placeholder="you@example.com">
+                        </div>
+
+                        <div class="cf-group">
+                            <label for="cf-interest">Interested In</label>
+                            <select id="cf-interest" required>
+                                <option value="" disabled selected>Select an option</option>
+                                <option>Free Trial Session</option>
+                                <option>Monthly Membership</option>
+                                <option>Annual Membership</option>
+                                <option>Toning Tables</option>
+                                <option>Personal Training</option>
+                                <option>Group Classes (Zumba / Yoga)</option>
+                                <option>Other Enquiry</option>
+                            </select>
+                        </div>
+
+                        <div class="cf-group">
+                            <label for="cf-msg">Your Message</label>
+                            <textarea id="cf-msg" placeholder="Tell us about your fitness goals..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="cf-submit btn-magnetic" id="cf-btn">
+                            SEND MESSAGE
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-col">
+                    <a href="index.html" class="footer-brand">STAR11 FITNESS</a>
+                    <p class="footer-desc">Maninagar's premier health & fitness destination.</p>
+                    <div class="footer-socials">
+                        <a href="#" class="social-link" aria-label="Instagram"><span class="material-symbols-outlined">photo_camera</span></a>
+                        <a href="#" class="social-link" aria-label="Facebook"><span class="material-symbols-outlined">thumb_up</span></a>
+                        <a href="#" class="social-link" aria-label="YouTube"><span class="material-symbols-outlined">play_circle</span></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="gallery.html">Gallery</a></li>
+                        <li><a href="bmi.html">BMI Calculator</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-heading">LOCATION</h4>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">3-4-5 Floor, Audichya Tolak Bhavan,<br>Giraffe Circle, Kankaria Rd,<br>Maninagar, Ahmedabad 380008</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-bottom-inner">
+                    <span>&copy; 2024 Star11 Health & Fitness Gym. All rights reserved.</span>
+                    <span>Designed with ★ for Maninagar</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/917990945917?text=Hi%20Star11!%20I'm%20interested%20in%20joining." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path fill="#fff" d="M16.004 0C7.166 0 .004 7.16.004 15.998c0 2.82.737 5.573 2.14 7.998L.01 32l8.218-2.11a15.94 15.94 0 007.776 1.996c8.838 0 15.996-7.16 15.996-15.998C32 7.16 24.842 0 16.004 0zm0 29.39a13.44 13.44 0 01-7.168-2.064l-.514-.306-5.324 1.37 1.422-5.146-.336-.534A13.388 13.388 0 012.51 15.998c0-7.434 6.06-13.49 13.494-13.49 7.434 0 13.49 6.056 13.49 13.49 0 7.434-6.056 13.49-13.49 13.49zm7.396-10.106c-.406-.204-2.402-1.186-2.774-1.32-.374-.136-.646-.204-.916.204-.272.406-1.052 1.32-1.29 1.592-.238.272-.476.306-.882.102-.406-.204-1.714-.632-3.266-2.014-1.206-1.076-2.022-2.404-2.26-2.81-.236-.406-.024-.626.178-.828.182-.182.406-.476.61-.714.202-.238.27-.408.406-.68.136-.272.068-.51-.034-.714-.102-.204-.916-2.21-1.256-3.028-.33-.794-.666-.688-.916-.7l-.78-.014a1.498 1.498 0 00-1.086.51c-.374.408-1.426 1.394-1.426 3.4s1.46 3.944 1.664 4.216c.204.272 2.874 4.39 6.964 6.16.974.42 1.734.67 2.326.858.978.31 1.868.266 2.572.162.784-.116 2.402-.982 2.742-1.93.34-.95.34-1.762.238-1.932-.102-.17-.374-.272-.78-.476z"/></svg>
+    </a>
+
+    <script src="script.js"></script>
+    <script>
+        // Load map after page is ready (prevents blocking preloader)
+        window.addEventListener('load', () => {
+            const gmap = document.getElementById('gmap');
+            if (gmap) gmap.src = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3672.5928772512852!2d72.6038573!3d23.0019938!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e859b5122d96b%3A0x57af1081345bbc5d!2sStar11%20Health%20%26%20Fitness%20Gym!5e0!3m2!1sen!2sin!4v1681234567890';
+        });
+
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('cf-btn');
+            btn.textContent = '✓ MESSAGE SENT!';
+            btn.classList.add('sent');
+            setTimeout(() => {
+                btn.textContent = 'SEND MESSAGE';
+                btn.classList.remove('sent');
+                e.target.reset();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
